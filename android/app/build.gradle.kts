@@ -10,8 +10,8 @@ android {
         applicationId = "com.ffdragbooster.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "3.0.0"
     }
     buildFeatures { compose = true }
     compileOptions {
@@ -27,6 +27,5 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("dev.rikka.shizuku:api:13.1.5")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

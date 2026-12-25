@@ -1,6 +1,6 @@
 {
-  "name": "ff-drag-booster-dashboard",
-  "version": "1.0.0",
+  "name": "ff-drag-booster-v3-dashboard",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
