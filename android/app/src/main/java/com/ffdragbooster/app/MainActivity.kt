@@ -1,7 +1,9 @@
 package com.ffdragbooster.app
 
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -41,6 +43,9 @@ class MainActivity : ComponentActivity() {
                 device = "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL} • Android ${android.os.Build.VERSION.RELEASE}",
                 status = status,
                 onConnect = ::connectShizuku,
+                onDeveloperOptions = ::openDeveloperOptions,
+                onWifiSettings = ::openWifiSettings,
+                onOpenShizuku = ::openShizuku,
                 onApply = { preset -> runWorker { applyPreset(preset) } },
                 onRestore = { runWorker { restoreSettings() } }
             )
@@ -54,6 +59,35 @@ class MainActivity : ComponentActivity() {
             }
             runOnUiThread { status = result }
         }.start()
+    }
+
+    private fun openDeveloperOptions() {
+        try {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+            status = "Developer Options opened. Enable Wireless debugging manually if your Android version supports it."
+        } catch (_: Exception) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+            status = "Settings opened. Find Developer Options manually."
+        }
+    }
+
+    private fun openWifiSettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+            status = "Wi-Fi settings opened. Keep this device and pairing device on the same trusted network."
+        } catch (_: Exception) {
+            status = "Could not open Wi-Fi settings on this device. Open Settings manually."
+        }
+    }
+
+    private fun openShizuku() {
+        val launch = packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+        if (launch != null) {
+            startActivity(launch)
+            status = "Shizuku opened. Use its Pairing instructions for Wireless debugging, then start the service."
+        } else {
+            status = "Shizuku app not found. Install the official Shizuku app, then return here."
+        }
     }
 
     private fun connectShizuku() {
@@ -164,6 +198,9 @@ class MainActivity : ComponentActivity() {
         device: String,
         status: String,
         onConnect: () -> Unit,
+        onDeveloperOptions: () -> Unit,
+        onWifiSettings: () -> Unit,
+        onOpenShizuku: () -> Unit,
         onApply: (String) -> Unit,
         onRestore: () -> Unit
     ) {
@@ -213,11 +250,26 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                Text("WIRELESS DEBUGGING SETUP", color = NEON, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                OutlinedButton(onClick = onDeveloperOptions, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Default.Settings, null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("OPEN DEVELOPER OPTIONS")
+                }
+                OutlinedButton(onClick = onWifiSettings, modifier = Modifier.fillMaxWidth()) {
+                    Spacer(Modifier.width(8.dp))
+                    Text("OPEN WI-FI SETTINGS")
+                }
+                OutlinedButton(onClick = onOpenShizuku, modifier = Modifier.fillMaxWidth()) {
+                    Spacer(Modifier.width(8.dp))
+                    Text("OPEN SHIZUKU / PAIRING GUIDE")
+                }
+                Text("Pairing code and Wireless debugging must be handled manually in Android/Shizuku. This app cannot enable the security switch or pair silently.", color = MUTED, fontSize = 11.sp)
                 Button(onClick = onConnect, modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF29412F))) {
                     Icon(Icons.Default.Settings, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("CONNECT / CHECK SHIZUKU")
+                    Text("CHECK SHIZUKU PERMISSION")
                 }
                 Button(onClick = { onApply(selected) }, modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = NEON)) {
